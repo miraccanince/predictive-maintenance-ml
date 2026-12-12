@@ -152,9 +152,7 @@ class TestSplitIntegrity:
                 train_times = df_train.loc[
                     df_train[config.group_col] == machine_id, config.timestamp_col
                 ]
-                val_times = df_val.loc[
-                    df_val[config.group_col] == machine_id, config.timestamp_col
-                ]
+                val_times = df_val.loc[df_val[config.group_col] == machine_id, config.timestamp_col]
                 assert len(train_times) and len(val_times)
                 assert train_times.max() < val_times.min()
 

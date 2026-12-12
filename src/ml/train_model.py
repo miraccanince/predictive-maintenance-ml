@@ -264,14 +264,14 @@ def prepare_X_y(df: pd.DataFrame, config: TrainConfig) -> tuple[pd.DataFrame, pd
     n_pos = y.sum()
     n_neg = len(y) - n_pos
     ratio = n_neg / max(n_pos, 1)
-    logger.info(f"    Positive: {n_pos:,} ({n_pos/len(y)*100:.2f}%) | Negative: {n_neg:,} | 1:{ratio:.0f}")
+    logger.info(
+        f"    Positive: {n_pos:,} ({n_pos/len(y)*100:.2f}%) | Negative: {n_neg:,} | 1:{ratio:.0f}"
+    )
 
     return X, y, feature_cols
 
 
-def split_dev_holdout(
-    df: pd.DataFrame, config: TrainConfig
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+def split_dev_holdout(df: pd.DataFrame, config: TrainConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Chronological, per-machine dev/holdout split.
 
@@ -292,9 +292,10 @@ def split_dev_holdout(
     for _, dev_group in df_dev.groupby(config.group_col):
         machine = dev_group[config.group_col].iloc[0]
         holdout_group = df_holdout[df_holdout[config.group_col] == machine]
-        if len(holdout_group) and dev_group[config.timestamp_col].max() >= holdout_group[
-            config.timestamp_col
-        ].min():
+        if (
+            len(holdout_group)
+            and dev_group[config.timestamp_col].max() >= holdout_group[config.timestamp_col].min()
+        ):
             raise AssertionError(f"Temporal split violated for machine {machine}")
 
     logger.info(
@@ -372,7 +373,9 @@ def train_with_cv(
     fold_metrics = {"pr_auc": [], "f1": [], "precision": [], "recall": [], "best_n_trees": []}
 
     logger.info("=" * 60)
-    logger.info(f"Training: forward-chaining CV over {config.n_folds} temporal blocks (per machine)")
+    logger.info(
+        f"Training: forward-chaining CV over {config.n_folds} temporal blocks (per machine)"
+    )
     logger.info("=" * 60)
 
     # --- Forward-chaining: fold i trains on blocks 0..i-1, validates on
@@ -380,7 +383,9 @@ def train_with_cv(
     # run from 1 to n_folds-1 — this guarantees train always precedes
     # validation in time for every fold, matching real deployment.
     for fold_idx in range(1, config.n_folds):
-        logger.info(f"\n--- Fold {fold_idx}/{config.n_folds - 1} (train: blocks <{fold_idx}, val: block {fold_idx}) ---")
+        logger.info(
+            f"\n--- Fold {fold_idx}/{config.n_folds - 1} (train: blocks <{fold_idx}, val: block {fold_idx}) ---"
+        )
         train_mask = fold_ids < fold_idx
         val_mask = fold_ids == fold_idx
         df_train_fold, df_val_fold = df_dev[train_mask], df_dev[val_mask]

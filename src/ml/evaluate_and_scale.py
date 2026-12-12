@@ -45,8 +45,13 @@ def run_deep_evaluation():
     verifiable artifact in this repo.
     """
     import joblib
-
-    from train_model import TrainConfig, evaluate_on_holdout, load_raw_matrix, prepare_X_y, split_dev_holdout
+    from train_model import (
+        TrainConfig,
+        evaluate_on_holdout,
+        load_raw_matrix,
+        prepare_X_y,
+        split_dev_holdout,
+    )
 
     logger.info("=" * 70)
     logger.info("SENTINELX STAGE 4: HOLDOUT EVALUATION REPORT")
@@ -90,7 +95,9 @@ def run_deep_evaluation():
         y_proba = model.predict_proba(X_holdout)[:, 1]
         precisions, recalls, _ = precision_recall_curve(y_holdout, y_proba)
 
-        logger.info(f"  Recomputed PR-AUC: {recomputed['pr_auc']:.4f} (saved: {eval_results['pr_auc']:.4f})")
+        logger.info(
+            f"  Recomputed PR-AUC: {recomputed['pr_auc']:.4f} (saved: {eval_results['pr_auc']:.4f})"
+        )
 
         n_display = 20
         step = max(len(precisions) // n_display, 1)
